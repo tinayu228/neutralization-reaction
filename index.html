@@ -588,6 +588,7 @@
         </div>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <button id="btn-sound" class="mode-btn" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.22);" onclick="toggleSound()">🔊 音效：開</button>
+            <button id="btn-fullscreen" class="mode-btn" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.22);" onclick="toggleFullscreen()">⛶ 全螢幕</button>
             <div class="mode-tabs">
                 <button id="tab-free" class="mode-btn active" onclick="switchMode('free')">🧪實驗探索</button>
                 <button id="tab-mission" class="mode-btn" onclick="switchMode('mission')">
@@ -808,6 +809,38 @@
             btn.textContent = soundState.enabled ? '🔊 音效：開' : '🔇 音效：關';
             if (soundState.enabled) playDropSound();
         }
+
+        // 全螢幕切換功能（支援各瀏覽器前綴與狀態同步）
+        function toggleFullscreen() {
+            const doc = document;
+            const docEl = document.documentElement;
+            const isFs = doc.fullscreenElement || doc.webkitFullscreenElement || doc.msFullscreenElement;
+
+            if (!isFs) {
+                const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+                if (req) {
+                    const promise = req.call(docEl);
+                    if (promise && typeof promise.catch === 'function') {
+                        promise.catch(() => {
+                            setSummary('⚠️ 目前的瀏覽器或嵌入視窗環境限制了全螢幕權限，請點擊右上角新分頁開啟後再使用全螢幕。');
+                        });
+                    }
+                }
+            } else {
+                const exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+                if (exit) exit.call(doc);
+            }
+        }
+
+        function updateFullscreenBtn() {
+            const btn = document.getElementById('btn-fullscreen');
+            if (!btn) return;
+            const isFs = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+            btn.textContent = isFs ? '🗗 退出全螢幕' : '⛶ 全螢幕';
+        }
+
+        document.addEventListener('fullscreenchange', updateFullscreenBtn);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
 
         // 倒水注入音效
         function playPourSound() {
