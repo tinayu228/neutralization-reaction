@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>酸鹼混合大挑戰</title>
+    <style>
+        /* 純原生 CSS3，零外部 CDN 依賴，確保任何環境秒開不卡頓 */
+        :root {
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --border-light: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --reagent-bg: #f1f5f9;
+            --reagent-border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 頂部標題與模式切換 */
+        header {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #3730a3 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 14px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(30, 27, 75, 0.12);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            line-height: 1;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+        }
+
+        .brand h1 {
+            font-size: 22px;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        .mode-tabs {
+            display: flex;
+            background: rgba(15, 23, 42, 0.35);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .mode-btn {
+            border: none;
+            background: transparent;
+            padding: 7px 16px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #c7d2fe;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-btn.active {
+            background: #ffffff;
+            color: #312e81;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        }
+
+        .badge-count {
+            background: #f59e0b;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 99px;
+        }
+
+        /* 任務橫幅 */
+        .mission-bar {
+            display: none;
+            background: linear-gradient(135deg, #4338ca, #6d28d9);
+            color: #ffffff;
+            padding: 12px 20px;
+        }
+
+        .mission-bar.show {
+            display: block;
+        }
+
+        .mission-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .mission-info {
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .mission-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .mission-tag {
+            background: #fbbf24;
+            color: #0f172a;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 99px;
+        }
+
+        .mission-title {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .mission-desc {
+            font-size: 13px;
+            color: #e0e7ff;
+        }
+
+        .mission-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-m {
+            border: none;
+            border-radius: 9px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+        }
+
+        .btn-m:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-check {
+            background: #34d399;
+            color: #064e3b;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 7px 16px;
+        }
+
+        .mission-feedback {
+            max-width: 1200px;
+            margin: 8px auto 0;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .mission-feedback.show {
+            display: flex;
+        }
+
+        /* 主三欄網格 */
+        .main-grid {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 290px 1fr 310px;
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 980px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            letter-spacing: 0.3px;
+            padding-left: 10px;
+            border-left: 4px solid #4f46e5;
+            line-height: 1.3;
+        }
+
+        /* 左欄：統一灰藍色藥品按鈕 */
+        .reagent-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 9px;
+        }
+
+        @media (max-width: 980px) {
+            .reagent-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .reagent-btn {
+            background-color: var(--reagent-bg);
+            border: 1.5px solid var(--reagent-border);
+            border-radius: 13px;
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.12s, border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+            text-align: left;
+            color: #1e293b;
+        }
+
+        .reagent-btn:hover {
+            background-color: #e2e8f0;
+            border-color: #6366f1;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(79, 70, 229, 0.1);
+        }
+
+        .reagent-btn:active {
+            transform: scale(0.98);
+        }
+
+        .reagent-name {
+            font-size: 17px;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: 0.3px;
+        }
+
+        .reagent-sub {
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            margin-top: 2px;
+        }
+
+        .reagent-vol {
+            font-size: 12px;
+            font-weight: 800;
+            background: #ffffff;
+            color: #334155;
+            padding: 4px 9px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .tool-actions {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-indicator {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 11px;
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: opacity 0.15s, transform 0.1s;
+        }
+
+        .btn-indicator:hover {
+            opacity: 0.94;
+        }
+
+        .btn-indicator:active {
+            transform: scale(0.98);
+        }
+
+        .btn-reset {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 9px;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-reset:hover {
+            background: #f1f5f9;
+        }
+
+        /* 中欄：純白無雜物實驗台 */
+        .stage-card {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hazard-banner {
+            width: 100%;
+            min-height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+
+        .hazard-pill {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 5px 14px;
+            border-radius: 99px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hazard-danger {
+            background: #e11d48;
+            color: #ffffff;
+        }
+
+        .hazard-chlorine {
+            background: #4d7c0f;
+            color: #ffffff;
+        }
+
+        .hazard-fizz {
+            background: #0d9488;
+            color: #ffffff;
+        }
+
+        /* 純白畫布舞台：無灰色桌面、無底部提示字 */
+        .canvas-stage {
+            position: relative;
+            width: 100%;
+            height: 360px;
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        #lab-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        @keyframes beakerShake {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-4px, -2px); }
+            50% { transform: translate(4px, 2px); }
+            75% { transform: translate(-3px, 1px); }
+        }
+
+        .shaking {
+            animation: beakerShake 0.28s infinite;
+        }
+
+        /* 右欄：極簡觀察與 7 色光譜 */
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* 獨立 pH 值顯示區塊 */
+        .ph-card {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .ph-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .ph-card-title {
+            font-size: 17px;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: 0.3px;
+            padding-left: 10px;
+            border-left: 4px solid #4f46e5;
+            line-height: 1.3;
+        }
+
+        .ph-number-wrap {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .ph-big {
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            color: #0f172a;
+        }
+
+        .ph-badge {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 99px;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .ph-scale-bar {
+            position: relative;
+            height: 10px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #ef4444 0%, #f472b6 25%, #8b5cf6 50%, #3b82f6 65%, #10b981 80%, #84cc16 100%);
+            margin-top: 6px;
+        }
+
+        .ph-pointer {
+            position: absolute;
+            top: -4px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3.5px solid #0f172a;
+            transform: translateX(-50%);
+            transition: left 0.25s ease, opacity 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .ph-ticks {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 700;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        .summary-line {
+            padding: 11px 13px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+
+        .layer-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            min-height: 30px;
+            align-items: center;
+        }
+
+        .chip {
+            font-size: 11px;
+            font-weight: 700;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 3px 8px;
+            border-radius: 8px;
+        }
+
+        /* 7 段紫色高麗菜汁色卡 */
+        .spectrum-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            text-align: center;
+        }
+
+        .spec-swatch {
+            height: 26px;
+            border-radius: 7px;
+            margin-bottom: 4px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .spec-cat {
+            font-size: 10px;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .spec-col {
+            font-size: 9px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部導覽列 -->
+    <header>
+        <div class="brand">
+            <div class="brand-icon">🧑‍🔬</div>
+            <h1>酸鹼混合大挑戰</h1>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button id="btn-sound" class="mode-btn" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.22);" onclick="toggleSound()">🔊 音效：開</button>
+            <div class="mode-tabs">
+                <button id="tab-free" class="mode-btn active" onclick="switchMode('free')">🧪實驗探索</button>
+                <button id="tab-mission" class="mode-btn" onclick="switchMode('mission')">
+                    🎯闖關挑戰 <span id="mission-badge" class="badge-count">0/3</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 闖關挑戰橫幅 -->
+    <section id="mission-bar" class="mission-bar">
+        <div class="mission-inner">
+            <div class="mission-info">
+                <div class="mission-top">
+                    <span id="m-tag" class="mission-tag">任務 1 / 3</span>
+                    <span id="m-title" class="mission-title">清除廚房油垢</span>
+                </div>
+                <div id="m-desc" class="mission-desc">任務說明</div>
+            </div>
+            <div class="mission-actions">
+                <button id="btn-m-prev" class="btn-m" onclick="prevMission()">◀ 上一題</button>
+                <button class="btn-m btn-check" onclick="checkMission()">✔ 檢查結果</button>
+                <button id="btn-m-next" class="btn-m" onclick="nextMission()">下一題 ▶</button>
+            </div>
+        </div>
+        <div id="m-feedback" class="mission-feedback"></div>
+    </section>
+
+    <!-- 主實驗室三欄版面 -->
+    <main class="main-grid">
+
+        <!-- 左欄：統一灰藍色藥品櫃 -->
+        <aside class="card">
+            <div class="card-title">
+                <span>藥品櫃</span>
+                <span style="font-size:11px; font-weight:700; color:#64748b;">上限 300mL</span>
+            </div>
+            <div id="reagent-list" class="reagent-list"></div>
+
+            <div class="tool-actions">
+                <button id="btn-indicator" class="btn-indicator" onclick="addIndicator()">滴入紫色高麗菜汁</button>
+                <button class="btn-reset" onclick="resetLab()">清空重來</button>
+            </div>
+        </aside>
+
+        <!-- 中欄：純白無雜物實驗舞台 -->
+        <section class="stage-card">
+            <div id="hazard-banner" class="hazard-banner"></div>
+            <div id="canvas-stage" class="canvas-stage" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+                <canvas id="lab-canvas"></canvas>
+            </div>
+        </section>
+
+        <!-- 右欄：獨立 pH 區塊、精簡操作引導與 7 色光譜 -->
+        <aside class="right-col">
+            <!-- 獨立燒杯 pH 值顯示區塊 -->
+            <div class="ph-card">
+                <div class="ph-header">
+                    <span class="ph-card-title">水溶液酸鹼度</span>
+                    <span id="ph-nature-badge" class="ph-badge">尚未加入溶液</span>
+                </div>
+                <div class="ph-number-wrap">
+                    <span id="val-ph" class="ph-big">pH --</span>
+                </div>
+                <div class="ph-scale-bar">
+                    <div id="ph-pointer" class="ph-pointer" style="left: 50%; opacity: 0.25;"></div>
+                </div>
+                <div class="ph-ticks">
+                    <span>1 (酸性)</span>
+                    <span>7 (中性)</span>
+                    <span>14 (鹼性)</span>
+                </div>
+            </div>
+
+            <!-- 精簡操作提示 -->
+            <div class="card">
+                <div class="card-title">操作提示</div>
+                <div id="summary-line" class="summary-line">請點選藥品加入燒杯，觀察混合後的反應與酸鹼變化。</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">已加入的水溶液</div>
+                <div id="layer-chips" class="layer-chips">
+                    <span style="font-size:12px; color:#94a3b8;">尚未加入溶液</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>紫色高麗菜汁</span>
+                    
+                </div>
+                <div class="spectrum-grid">
+                    <div>
+                        <div class="spec-swatch" style="background:#ef4444;"></div>
+                        <div class="spec-cat">強酸</div>
+                        <div class="spec-col">鮮紅</div>
+                    </div>
+                    <div>
+                        <div class="spec-swatch" style="background:#f472b6;"></div>
+                        <div class="spec-cat">弱酸</div>
+                        <div class="spec-col">粉紅</div>
+                    </div>
+                    <div>
+                        <div class="spec-swatch" style="background:#8b5cf6;"></div>
+                        <div class="spec-cat">中性</div>
+                        <div class="spec-col">紫</div>
+                    </div>
+                    <div>
+                        <div class="spec-swatch" style="background:#3b82f6;"></div>
+                        <div class="spec-cat">弱鹼</div>
+                        <div class="spec-col">藍</div>
+                    </div>
+                    <div>
+                        <div class="spec-swatch" style="background:#0d9488;"></div>
+                        <div class="spec-cat">弱鹼</div>
+                        <div class="spec-col">藍綠</div>
+                    </div>
+                    <div>
+                        <div class="spec-swatch" style="background:#10b981;"></div>
+                        <div class="spec-cat">強鹼</div>
+                        <div class="spec-col">綠</div>
+                    </div>
+                    <div>
+                        <div class="spec-swatch" style="background:#84cc16;"></div>
+                        <div class="spec-cat">強鹼</div>
+                        <div class="spec-col">黃綠</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. 藥品資料庫與酸鹼光譜設定
+        // ==========================================
+        const REAGENTS = {
+            vinegar:     { id: 'vinegar',     name: '白醋',     type: '弱酸',      ph: 3.0,  strength: -4.0, streamRgb: [203, 228, 248] },
+            baking_soda: { id: 'baking_soda', name: '小蘇打水', type: '弱鹼',      ph: 8.5,  strength: +1.5, streamRgb: [203, 228, 248] },
+            hcl:         { id: 'hcl',         name: '稀鹽酸',   type: '強酸',      ph: 1.0,  strength: -6.0, streamRgb: [203, 228, 248] },
+            naoh:        { id: 'naoh',        name: '氫氧化鈉水溶液', type: '強鹼',      ph: 13.5, strength: +6.5, streamRgb: [203, 228, 248] },
+            water:       { id: 'water',       name: '純水',     type: '中性',      ph: 7.0,  strength: 0.0,  streamRgb: [203, 228, 248] },
+            bleach:      { id: 'bleach',      name: '漂白水',   type: '強鹼+氧化', ph: 12.5, strength: +5.5, streamRgb: [203, 228, 248] }
+        };
+
+        const MAX_LAYERS = 6; // 每份 50mL，最多 300mL
+
+        const MISSIONS = [
+            {
+                title: '任務 1：清除廚房牆面的油垢',
+                desc: '請選出「弱鹼性水溶液」來清除廚房的油汙，並滴入紫色高麗菜汁進行確認。',
+                check: (s) => s.layers.length > 0 && !s.hazard && !s.chlorine && s.hasIndicator && s.ph >= 7.6 && s.ph <= 10.5 && !s.layers.includes('naoh') && !s.layers.includes('bleach'),
+                hint: '提示：「小蘇打水」是弱鹼，能乳化油垢、讓油脂隨水沖走，滴入紫色高麗菜汁會呈現藍色或藍綠色。'
+            },
+            {
+                title: '任務 2：清除熱水瓶內的白色水垢',
+                desc: '請選出「弱酸性水溶液」來溶解水垢，並滴入紫色高麗菜汁進行確認。',
+                check: (s) => s.layers.length > 0 && !s.hazard && !s.chlorine && s.hasIndicator && s.ph >= 2.5 && s.ph <= 5.5 && !s.layers.includes('hcl'),
+                hint: '提示：「白醋」是弱酸，滴入紫色高麗菜汁會呈現粉紅色。'
+            },
+            {
+                title: '任務 3：利用大量氣泡來疏通排水管',
+                desc: '請將弱酸與弱鹼混合，產生的二氧化碳氣泡能夠疏通排水管。注意！不可使用強酸、強鹼或漂白水喔！',
+                check: (s) => s.layers.includes('vinegar') && s.layers.includes('baking_soda') && !s.layers.includes('hcl') && !s.layers.includes('naoh') && !s.layers.includes('bleach'),
+                hint: '提示：將「白醋」與「小蘇打水」加入燒杯即可產生二氧化碳。'
+            }
+        ];
+
+        // ==========================================
+        // 2. 遊戲核心狀態
+        // ==========================================
+        const state = {
+            mode: 'free',
+            missionIdx: 0,
+            completed: new Set(),
+            layers: [],           // 燒杯內加入的藥品 ID 陣列（自動完全混合）
+            hasIndicator: false,
+            bleachFade: 0,        // 漂白水氧化褪色程度 (0 ~ 1)
+            ph: 7.0,
+            temp: 25,
+            targetTemp: 25,
+            hazard: false,        // 劇烈放熱噴濺危險（強酸+強鹼 或 水倒入強酸/強鹼）
+            hazardReason: '',     // 危險原因說明
+            chlorine: false,      // 漂白水+酸 產生有毒氯氣
+            fizzing: false,       // 產生二氧化碳氣泡
+            visualLevel: 0,       // 燒杯平滑動畫水位
+            pourStream: null      // 液體往下流動動畫 { rgb, timer, maxTimer, isIndicator }
+        };
+
+        let particles = [];
+        let waveTime = 0;
+
+        // ==========================================
+        // 2.5 Web Audio API 原生實驗室音效合成器
+        // ==========================================
+        const soundState = {
+            enabled: true,
+            ctx: null
+        };
+
+        function getAudioCtx() {
+            if (!soundState.enabled) return null;
+            if (!soundState.ctx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) soundState.ctx = new AudioContext();
+            }
+            if (soundState.ctx && soundState.ctx.state === 'suspended') {
+                soundState.ctx.resume();
+            }
+            return soundState.ctx;
+        }
+
+        function toggleSound() {
+            soundState.enabled = !soundState.enabled;
+            const btn = document.getElementById('btn-sound');
+            btn.textContent = soundState.enabled ? '🔊 音效：開' : '🔇 音效：關';
+            if (soundState.enabled) playDropSound();
+        }
+
+        // 倒水注入音效
+        function playPourSound() {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            // 柔和白噪音模擬水流聲
+            const bufferSize = Math.floor(ctx.sampleRate * 0.28);
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+            }
+
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(650, now);
+            filter.frequency.exponentialRampToValueAtTime(1150, now + 0.26);
+            filter.Q.value = 3.2;
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.01, now);
+            gain.gain.linearRampToValueAtTime(0.22, now + 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.005, now + 0.28);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            noise.start(now);
+            noise.stop(now + 0.28);
+        }
+
+        // 滴入紫色高麗菜汁水滴音效
+        function playDropSound() {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            [0, 0.11].forEach((offset, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                const baseFreq = idx === 0 ? 580 : 740;
+                osc.frequency.setValueAtTime(baseFreq, now + offset);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, now + offset + 0.12);
+
+                gain.gain.setValueAtTime(0.001, now + offset);
+                gain.gain.linearRampToValueAtTime(0.2, now + offset + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + offset);
+                osc.stop(now + offset + 0.15);
+            });
+        }
+
+        // 二氧化碳氣泡滋滋跳動音效
+        function playFizzSound() {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            for (let i = 0; i < 8; i++) {
+                const t = now + i * 0.065 + Math.random() * 0.02;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1100 + Math.random() * 900, t);
+                osc.frequency.exponentialRampToValueAtTime(2400, t + 0.045);
+
+                gain.gain.setValueAtTime(0.001, t);
+                gain.gain.linearRampToValueAtTime(0.08, t + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.055);
+            }
+        }
+
+        // 危險警報與放熱衝擊音效（類似 iPhone 內建警報器四連音節奏）
+        function playDangerSound() {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            // 1. 低頻放熱噴濺衝擊音
+            const boom = ctx.createOscillator();
+            const boomGain = ctx.createGain();
+            boom.type = 'sawtooth';
+            boom.frequency.setValueAtTime(160, now);
+            boom.frequency.exponentialRampToValueAtTime(38, now + 0.38);
+            boomGain.gain.setValueAtTime(0.38, now);
+            boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+            boom.connect(boomGain);
+            boomGain.connect(ctx.destination);
+            boom.start(now);
+            boom.stop(now + 0.42);
+
+            // 2. 高溫沸騰蒸氣嘶嘶聲
+            const hissDur = 0.55;
+            const bufferSize = Math.floor(ctx.sampleRate * hissDur);
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+            }
+            const hiss = ctx.createBufferSource();
+            hiss.buffer = buffer;
+
+            const hissFilter = ctx.createBiquadFilter();
+            hissFilter.type = 'highpass';
+            hissFilter.frequency.setValueAtTime(1500, now);
+
+            const hissGain = ctx.createGain();
+            hissGain.gain.setValueAtTime(0.24, now);
+            hissGain.gain.exponentialRampToValueAtTime(0.005, now + hissDur);
+
+            hiss.connect(hissFilter);
+            hissFilter.connect(hissGain);
+            hissGain.connect(ctx.destination);
+            hiss.start(now);
+            hiss.stop(now + hissDur);
+
+            // 3. 類似 iPhone 內建「警報器」經典急促四連音（嗶-嗶-嗶-嗶 × 2 組）
+            const beepOffsets = [
+                0.02, 0.14, 0.26, 0.38,  // 第一組：嗶-嗶-嗶-嗶
+                0.62, 0.74, 0.86, 0.98   // 第二組：嗶-嗶-嗶-嗶
+            ];
+
+            beepOffsets.forEach(offset => {
+                // 主頻 960Hz + 泛音 1920Hz，重現 iPhone 警報器清脆穿透感
+                [
+                    { freq: 960, type: 'square', vol: 0.24 },
+                    { freq: 1920, type: 'sine', vol: 0.12 }
+                ].forEach(layer => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = layer.type;
+                    osc.frequency.setValueAtTime(layer.freq, now + offset);
+
+                    gain.gain.setValueAtTime(0.001, now + offset);
+                    gain.gain.linearRampToValueAtTime(layer.vol, now + offset + 0.008);
+                    gain.gain.setValueAtTime(layer.vol, now + offset + 0.068);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.082);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + offset);
+                    osc.stop(now + offset + 0.085);
+                });
+            });
+        }
+
+        // 清空燒杯音效
+        function playResetSound() {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(460, now);
+            osc.frequency.exponentialRampToValueAtTime(220, now + 0.16);
+
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.18);
+        }
+
+        // 任務過關成功和弦音效
+        function playSuccessSound() {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                const t = now + idx * 0.08;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, t);
+
+                gain.gain.setValueAtTime(0.16, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.3);
+            });
+        }
+
+        // ==========================================
+        // 3. 精準 7 段紫色高麗菜汁顏色與酸鹼標籤對照
+        // ==========================================
+        function getIndicatorInfo(ph) {
+            if (ph < 2.2)  return { name: '鮮紅色', nature: '強酸性', rgb: [239, 68, 68] };
+            if (ph < 6.8)  return { name: '粉紅色', nature: '弱酸性', rgb: [244, 114, 182] };
+            if (ph <= 7.2) return { name: '紫色',   nature: '中性',   rgb: [139, 92, 246] };
+            if (ph < 8.8)  return { name: '藍色',   nature: '弱鹼性', rgb: [59, 130, 246] };
+            if (ph < 10.2) return { name: '藍綠色', nature: '弱鹼性', rgb: [13, 148, 136] };
+            if (ph < 11.8) return { name: '綠色',   nature: '強鹼性', rgb: [16, 185, 129] };
+            return                { name: '黃綠色', nature: '強鹼性', rgb: [132, 204, 22] };
+        }
+
+        function mixRgb(c1, c2, t) {
+            return [
+                Math.round(c1[0] + (c2[0] - c1[0]) * t),
+                Math.round(c1[1] + (c2[1] - c1[1]) * t),
+                Math.round(c1[2] + (c2[2] - c1[2]) * t)
+            ];
+        }
+
+        // ==========================================
+        // 4. 初始化介面與藥品按鈕
+        // ==========================================
+        function initUI() {
+            const list = document.getElementById('reagent-list');
+            list.innerHTML = Object.values(REAGENTS).map(r => `
+                <button class="reagent-btn" draggable="true"
+                    ondragstart="handleDragStart(event, '${r.id}')"
+                    onclick="addReagent('${r.id}')">
+                    <div>
+                        <div class="reagent-name">${r.name}</div>
+                        <div class="reagent-sub">${r.type}</div>
+                    </div>
+                    <span class="reagent-vol">+50mL</span>
+                </button>
+            `).join('');
+
+            updateMissionUI();
+            recalculateChemistry();
+        }
+
+        function handleDragStart(e, id) {
+            e.dataTransfer.setData('text/plain', id);
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const id = e.dataTransfer.getData('text/plain');
+            if (REAGENTS[id]) addReagent(id);
+        }
+
+        // ==========================================
+        // 5. 加入藥品與觸發液體流注動畫
+        // ==========================================
+        function addReagent(id) {
+            if (state.layers.length >= MAX_LAYERS) {
+                setSummary('⚠️ 燒杯已達 300 mL 上限！請先清空再進行新實驗。');
+                return;
+            }
+
+            const prevLayers = [...state.layers];
+            const prevHasStrongAcid = prevLayers.includes('hcl');
+            const prevHasStrongBase = prevLayers.includes('naoh');
+            const prevHasWater = prevLayers.includes('water');
+
+            state.layers.push(id);
+
+            // 啟動上方液體往下流入燒杯動畫
+            state.pourStream = {
+                rgb: REAGENTS[id].streamRgb,
+                timer: 26,
+                maxTimer: 26,
+                isIndicator: false
+            };
+
+            // 偵測「將水直接倒入未稀釋的強酸／強鹼中」的危險情況
+            let waterIntoConcentrated = false;
+            if (prevLayers.length > 0 && !prevHasWater && id === 'water') {
+                if (prevHasStrongAcid || prevHasStrongBase) {
+                    waterIntoConcentrated = true;
+                }
+            }
+
+            // 偵測「強酸與強鹼直接混合」的危險情況
+            const directStrongMix = (prevHasStrongAcid && id === 'naoh') || (prevHasStrongBase && id === 'hcl');
+
+            if (waterIntoConcentrated) {
+                state.hazard = true;
+                state.hazardReason = 'water_to_strong';
+                state.targetTemp = 92;
+                spawnSplashParticles();
+            } else if (directStrongMix) {
+                state.hazard = true;
+                state.hazardReason = 'strong_mix';
+                state.targetTemp = 96;
+                spawnSplashParticles();
+            }
+
+            recalculateChemistry();
+
+            // 依據化學反應結果播放對應音效
+            if (state.hazard || state.chlorine) {
+                playDangerSound();
+            } else if (state.fizzing) {
+                playPourSound();
+                playFizzSound();
+            } else {
+                playPourSound();
+            }
+        }
+
+        function addIndicator() {
+            if (state.layers.length === 0) {
+                setSummary('請先在燒杯中加入至少一種水溶液，再滴入紫色高麗菜汁！');
+                return;
+            }
+            state.hasIndicator = true;
+            state.bleachFade = 0; // 剛滴入時先顯示顯色，若有漂白水隨後開始氧化褪色
+            playDropSound();
+
+            // 啟動紫色高麗菜汁滴入動畫
+            state.pourStream = {
+                rgb: [139, 92, 246],
+                timer: 22,
+                maxTimer: 22,
+                isIndicator: true
+            };
+
+            recalculateChemistry();
+        }
+
+        function resetLab() {
+            state.layers = [];
+            state.hasIndicator = false;
+            state.bleachFade = 0;
+            state.ph = 7.0;
+            state.temp = 25;
+            state.targetTemp = 25;
+            state.hazard = false;
+            state.hazardReason = '';
+            state.chlorine = false;
+            state.fizzing = false;
+            state.pourStream = null;
+            particles = [];
+            playResetSound();
+            document.getElementById('m-feedback').classList.remove('show');
+            recalculateChemistry();
+        }
+
+        // ==========================================
+        // 6. 化學狀態與加權平均 pH 計算（點相同藥品 pH 保持恆定）
+        // ==========================================
+        function recalculateChemistry() {
+            const n = state.layers.length;
+            const hasVinegar = state.layers.includes('vinegar');
+            const hasHcl = state.layers.includes('hcl');
+            const hasNaoh = state.layers.includes('naoh');
+            const hasSoda = state.layers.includes('baking_soda');
+            const hasBleach = state.layers.includes('bleach');
+
+            if (n === 0) {
+                state.ph = 7.0;
+                state.hazard = false;
+                state.hazardReason = '';
+                state.chlorine = false;
+                state.fizzing = false;
+                state.targetTemp = 25;
+            } else {
+                // 依照總份數做加權平均（相同藥品加入多次時，濃度不變，pH 維持恆定）
+                let totalStrength = 0;
+                state.layers.forEach(id => {
+                    totalStrength += REAGENTS[id].strength;
+                });
+                const avgStrength = totalStrength / n;
+                state.ph = Math.max(1.0, Math.min(13.8, +(7.0 + avgStrength).toFixed(1)));
+
+                // 漂白水遇酸（稀鹽酸或白醋）產生有毒氯氣
+                state.chlorine = hasBleach && (hasHcl || hasVinegar);
+
+                // 酸加小蘇打水產生二氧化碳氣泡
+                state.fizzing = hasSoda && (hasVinegar || hasHcl);
+
+                // 若未發生危險放熱，判斷正常中和微溫或常溫
+                if (!state.hazard) {
+                    if ((hasHcl || hasVinegar) && (hasNaoh || hasSoda)) {
+                        state.targetTemp = 34;
+                    } else {
+                        state.targetTemp = 25;
+                    }
+                }
+            }
+
+            updateUI();
+        }
+
+        function setSummary(text) {
+            document.getElementById('summary-line').textContent = text;
+        }
+
+        function updateUI() {
+            const n = state.layers.length;
+            const info = getIndicatorInfo(state.ph);
+
+            // 更新獨立 pH 值顯示區塊（未加紫色高麗菜汁前，不顯示指示劑顏色名稱！）
+            const phEl = document.getElementById('val-ph');
+            const badgeEl = document.getElementById('ph-nature-badge');
+            const pointerEl = document.getElementById('ph-pointer');
+
+            if (n === 0) {
+                phEl.textContent = 'pH --';
+                phEl.style.color = '#0f172a';
+                badgeEl.textContent = '尚未加入溶液';
+                badgeEl.style.background = '#f1f5f9';
+                badgeEl.style.color = '#475569';
+                pointerEl.style.left = '50%';
+                pointerEl.style.opacity = '0.25';
+            } else {
+                phEl.textContent = `pH ${state.ph.toFixed(1)}`;
+                const pct = Math.max(2, Math.min(98, ((state.ph - 1) / 13) * 100));
+                pointerEl.style.left = `${pct}%`;
+                pointerEl.style.opacity = '1';
+
+                if (state.hasIndicator) {
+                    // 已加入紫色高麗菜汁：顯示酸鹼性與指示劑顏色
+                    const colorHex = `rgb(${info.rgb.join(',')})`;
+                    phEl.style.color = colorHex;
+                    badgeEl.textContent = `${info.nature}・${info.name}`;
+                    badgeEl.style.background = `rgba(${info.rgb.join(',')}, 0.14)`;
+                    badgeEl.style.color = '#0f172a';
+                } else {
+                    // 未加入紫色高麗菜汁：僅顯示酸鹼性，隱藏顏色文字
+                    phEl.style.color = '#0f172a';
+                    badgeEl.textContent = info.nature;
+                    badgeEl.style.background = '#e2e8f0';
+                    badgeEl.style.color = '#1e293b';
+                }
+            }
+
+            // 燒杯上方警告膠囊與震動動畫
+            const banner = document.getElementById('hazard-banner');
+            const stage = document.getElementById('canvas-stage');
+            banner.innerHTML = '';
+            stage.classList.remove('shaking');
+
+            if (state.hazard) {
+                stage.classList.add('shaking');
+                if (state.hazardReason === 'water_to_strong') {
+                    banner.innerHTML = `<div class="hazard-pill hazard-danger">⚠️ 危險！不可將水直接倒入強酸/強鹼中（劇烈放熱、液體噴濺）</div>`;
+                } else {
+                    banner.innerHTML = `<div class="hazard-pill hazard-danger">⚠️ 危險！強酸/強鹼劇烈放熱（冒煙與液體噴濺）</div>`;
+                }
+            } else if (state.chlorine) {
+                banner.innerHTML = `<div class="hazard-pill hazard-chlorine">☠️ 警告！漂白水加酸會產生有毒氯氣煙霧</div>`;
+            } else if (state.fizzing) {
+                banner.innerHTML = `<div class="hazard-pill hazard-fizz">🫧 酸鹼反應產生大量二氧化碳氣泡</div>`;
+            }
+
+            // 已加入溶液標籤
+            const chips = document.getElementById('layer-chips');
+            if (n === 0) {
+                chips.innerHTML = `<span style="font-size:12px; color:#94a3b8;">尚未加入溶液</span>`;
+            } else {
+                const counts = {};
+                state.layers.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+                chips.innerHTML = Object.entries(counts).map(([id, cnt]) =>
+                    `<span class="chip">${REAGENTS[id].name} ${cnt * 50}mL</span>`
+                ).join('') + (state.hasIndicator ? `<span class="chip" style="background:#f3e8ff; border-color:#d8b4fe; color:#6b21a8;">紫色高麗菜汁</span>` : '');
+            }
+
+            // 精簡操作提示與安全引導
+            if (n === 0) {
+                setSummary('請點選藥品加入燒杯；稀釋強酸或強鹼時，記得「先加水、再加酸/鹼」才安全！');
+            } else if (state.hazard && state.hazardReason === 'water_to_strong') {
+                setSummary('⚠️ 危險操作！直接把水倒入強酸或強鹼會瞬間劇烈放熱並噴濺液體！正確做法應先裝純水，再慢慢加入強酸或強鹼。');
+            } else if (state.hazard) {
+                setSummary('⚠️ 危險操作！未經稀釋的強酸與強鹼直接混合會劇烈放熱並噴濺出腐蝕性液體！生活中切勿隨意混用強效清潔劑！');
+            } else if (state.chlorine) {
+                setSummary('☠️ 致命危險！漂白水與稀鹽酸或白醋混合會釋放出黃綠色有毒「氯氣」，打掃浴室時絕對不可混用！');
+            } else if (state.layers.includes('bleach') && state.hasIndicator) {
+                setSummary('漂白水為強鹼，且同時具有強氧化性，會將紫色高麗菜汁的天然色素逐漸氧化漂白褪色。');
+            } else if (state.fizzing) {
+                setSummary('🫧 酸鹼反應會產生二氧化碳氣泡，能幫助帶走水管內壁的輕微汙垢。');
+            } else if (!state.hasIndicator) {
+                setSummary('溶液已均勻混合！可繼續加入其他藥品，或點擊左側「滴入紫色高麗菜汁」檢測酸鹼。');
+            } else {
+                setSummary(`已滴入紫色高麗菜汁，目前溶液為「${info.nature}」，呈現「${info.name}」。`);
+            }
+        }
+
+        // ==========================================
+        // 7. 粒子系統（CO2 氣泡、白煙、氯氣、高溫噴濺液滴）
+        // ==========================================
+        function spawnSplashParticles() {
+            for (let i = 0; i < 24; i++) {
+                particles.push({
+                    type: 'splash',
+                    x: 150 + (Math.random() - 0.5) * 90,
+                    y: 170 + Math.random() * 40,
+                    vx: (Math.random() - 0.5) * 6.5,
+                    vy: -4.5 - Math.random() * 5.5,
+                    r: 3 + Math.random() * 3.5,
+                    life: 1.0
+                });
+            }
+        }
+
+        function updateParticles(bx, by, bw, bh, liquidTop) {
+            const n = state.layers.length;
+            if (n > 0) {
+                // 二氧化碳氣泡
+                if (state.fizzing && Math.random() < 0.55) {
+                    particles.push({
+                        type: 'bubble',
+                        x: bx + 16 + Math.random() * (bw - 32),
+                        y: by + bh - 10,
+                        vx: (Math.random() - 0.5) * 0.6,
+                        vy: -1.6 - Math.random() * 1.8,
+                        r: 2.5 + Math.random() * 3.5,
+                        life: 1.0
+                    });
+                }
+
+                // 強酸+強鹼 或 水倒入強酸強鹼：濃密白煙與持續噴濺
+                if (state.hazard) {
+                    if (Math.random() < 0.65) {
+                        particles.push({
+                            type: 'smoke',
+                            x: bx + 20 + Math.random() * (bw - 40),
+                            y: liquidTop - 4,
+                            vx: (Math.random() - 0.5) * 1.2,
+                            vy: -1.4 - Math.random() * 1.6,
+                            r: 10 + Math.random() * 12,
+                            life: 1.0
+                        });
+                    }
+                    if (Math.random() < 0.25) {
+                        particles.push({
+                            type: 'splash',
+                            x: bx + 25 + Math.random() * (bw - 50),
+                            y: liquidTop,
+                            vx: (Math.random() - 0.5) * 5.5,
+                            vy: -4.0 - Math.random() * 4.5,
+                            r: 2.8 + Math.random() * 2.5,
+                            life: 1.0
+                        });
+                    }
+                }
+
+                // 漂白水+酸：黃綠色有毒氯氣煙霧
+                if (state.chlorine && Math.random() < 0.5) {
+                    particles.push({
+                        type: 'chlorine',
+                        x: bx + 20 + Math.random() * (bw - 40),
+                        y: liquidTop - 4,
+                        vx: (Math.random() - 0.5) * 1.1,
+                        vy: -1.2 - Math.random() * 1.3,
+                        r: 11 + Math.random() * 11,
+                        life: 1.0
+                    });
+                }
+            }
+
+            // 更新粒子座標
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.type === 'splash') {
+                    p.vy += 0.32;
+                    p.life -= 0.022;
+                } else if (p.type === 'bubble') {
+                    p.life -= 0.015;
+                    if (p.y <= liquidTop) p.life = 0;
+                } else {
+                    p.r += 0.22;
+                    p.life -= 0.014;
+                }
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+        }
+
+        // ==========================================
+        // 8. Canvas 繪圖主迴圈（純白舞台、均勻溶液、流注動畫）
+        // ==========================================
+        const canvas = document.getElementById('lab-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function drawScene() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) {
+                requestAnimationFrame(drawScene);
+                return;
+            }
+            if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+            }
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = rect.width;
+            const H = rect.height;
+            ctx.clearRect(0, 0, W, H);
+
+            waveTime += 0.08;
+            state.temp += (state.targetTemp - state.temp) * 0.06;
+
+            // 漂白水氧化褪色動畫
+            if (state.hasIndicator && state.layers.includes('bleach') && state.bleachFade < 0.88) {
+                state.bleachFade = Math.min(0.88, state.bleachFade + 0.004);
+            }
+
+            // 燒杯尺寸（置中於純白舞台，無任何底座或灰色桌面）
+            const bw = Math.min(180, W * 0.44);
+            const bh = 220;
+            const bx = (W - bw) / 2;
+            const by = (H - bh) / 2 + 24;
+
+            // 繪製左側溫度計（懸浮極簡設計）
+            drawThermometer(bx - 42, by + 18, bh - 28, state.temp);
+
+            // 平滑水位高度
+            const targetFill = (state.layers.length / MAX_LAYERS) * 0.84;
+            state.visualLevel += (targetFill - state.visualLevel) * 0.14;
+            const fillH = bh * state.visualLevel;
+            const liquidTop = by + bh - fillH;
+
+            // 繪製液體向下流注動畫
+            if (state.pourStream && state.pourStream.timer > 0) {
+                const ps = state.pourStream;
+                const progress = 1 - ps.timer / ps.maxTimer;
+                const streamX = bx + bw * 0.5 + Math.sin(waveTime * 1.8) * 2.5;
+                const startY = Math.max(12, by - 55);
+                const endY = state.layers.length > 0 ? Math.min(by + bh - 6, liquidTop + 6) : by + bh - 8;
+
+                if (ps.isIndicator) {
+                    // 紫色高麗菜汁滴落水滴
+                    for (let d = 0; d < 3; d++) {
+                        const dropT = (progress * 1.4 + d * 0.28) % 1;
+                        const dy = startY + (endY - startY) * dropT;
+                        ctx.beginPath();
+                        ctx.fillStyle = `rgba(${ps.rgb.join(',')}, ${1 - dropT * 0.3})`;
+                        ctx.arc(streamX, dy, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                } else {
+                    // 水溶液清澈水柱注入
+                    const topClip = progress > 0.7 ? startY + (endY - startY) * ((progress - 0.7) / 0.3) : startY;
+                    const botClip = progress < 0.3 ? startY + (endY - startY) * (progress / 0.3) : endY;
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(${ps.rgb.join(',')}, 0.88)`;
+                    ctx.lineWidth = 7;
+                    ctx.lineCap = 'round';
+                    ctx.moveTo(streamX, topClip);
+                    ctx.lineTo(streamX, botClip);
+                    ctx.stroke();
+
+                    // 水柱中央高光細線
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                    ctx.lineWidth = 2;
+                    ctx.moveTo(streamX - 1.5, topClip);
+                    ctx.lineTo(streamX - 1.5, botClip);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                ps.timer--;
+                if (ps.timer <= 0) state.pourStream = null;
+            }
+
+            // 燒杯內部裁切區
+            ctx.save();
+            beakerPath(ctx, bx, by, bw, bh);
+            ctx.clip();
+
+            // 燒杯內壁淡藍玻璃光澤
+            ctx.fillStyle = 'rgba(241, 245, 249, 0.45)';
+            ctx.fillRect(bx, by, bw, bh);
+
+            // 繪製完全均勻混合的單一液體（無分層、無攪拌棒）
+            if (state.layers.length > 0 && fillH > 1) {
+                let rgb = [219, 234, 254]; // 未加指示劑前為清澈淡藍水色
+                let alpha = 0.62;
+
+                if (state.hasIndicator) {
+                    const info = getIndicatorInfo(state.ph);
+                    rgb = info.rgb;
+                    alpha = 0.86;
+                    if (state.layers.includes('bleach')) {
+                        rgb = mixRgb(rgb, [241, 245, 249], state.bleachFade);
+                        alpha = 0.86 - state.bleachFade * 0.3;
+                    }
+                }
+
+                const pourRipple = (state.pourStream && state.pourStream.timer > 0) ? 2.5 : 0;
+                const amp = (state.hazard ? 3.5 : (state.fizzing ? 2.2 : 1.0)) + pourRipple;
+
+                ctx.beginPath();
+                ctx.moveTo(bx, by + bh);
+                for (let x = 0; x <= bw; x += 4) {
+                    const wy = liquidTop + Math.sin(x * 0.055 + waveTime) * amp;
+                    ctx.lineTo(bx + x, wy);
+                }
+                ctx.lineTo(bx + bw, by + bh);
+                ctx.closePath();
+
+                ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+                ctx.fill();
+
+                // 液面頂部高光波紋線
+                ctx.beginPath();
+                for (let x = 0; x <= bw; x += 4) {
+                    const wy = liquidTop + Math.sin(x * 0.055 + waveTime) * amp;
+                    if (x === 0) ctx.moveTo(bx + x, wy);
+                    else ctx.lineTo(bx + x, wy);
+                }
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            // 繪製氣泡粒子（裁切在液體內）
+            updateParticles(bx, by, bw, bh, liquidTop);
+            particles.forEach(p => {
+                if (p.type === 'bubble') {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${p.life * 0.78})`;
+                    ctx.fill();
+                    ctx.strokeStyle = `rgba(148, 163, 184, ${p.life * 0.45})`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            });
+
+            ctx.restore(); // 結束燒杯裁切
+
+            // 繪製燒杯玻璃外框與刻度
+            beakerPath(ctx, bx, by, bw, bh);
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // 左側玻璃反光條
+            ctx.beginPath();
+            ctx.moveTo(bx + 12, by + 20);
+            ctx.lineTo(bx + 12, by + bh - 20);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // 燒杯容量刻度線 (50mL ~ 300mL)
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'bold 10px sans-serif';
+            for (let i = 1; i <= 6; i++) {
+                const markY = by + bh - (bh * 0.84 * (i / 6));
+                const tickW = (i % 2 === 0) ? 16 : 9;
+                ctx.beginPath();
+                ctx.moveTo(bx + bw - tickW - 4, markY);
+                ctx.lineTo(bx + bw - 4, markY);
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                if (i % 2 === 0) {
+                    ctx.fillText(`${i * 50}mL`, bx + bw - 54, markY + 3);
+                }
+            }
+
+            // 繪製燒杯外部粒子（煙霧、氯氣、噴濺液滴）
+            particles.forEach(p => {
+                if (p.type === 'smoke') {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(203, 213, 225, ${p.life * 0.55})`;
+                    ctx.fill();
+                } else if (p.type === 'chlorine') {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(163, 230, 53, ${p.life * 0.52})`;
+                    ctx.fill();
+                } else if (p.type === 'splash') {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(244, 63, 94, ${p.life * 0.88})`;
+                    ctx.fill();
+                }
+            });
+
+            ctx.restore();
+            requestAnimationFrame(drawScene);
+        }
+
+        function beakerPath(ctx, x, y, w, h) {
+            const r = 16;
+            ctx.beginPath();
+            ctx.moveTo(x - 6, y);
+            ctx.lineTo(x + 2, y + 8);
+            ctx.lineTo(x + 2, y + h - r);
+            ctx.quadraticCurveTo(x + 2, y + h, x + 2 + r, y + h);
+            ctx.lineTo(x + w - 2 - r, y + h);
+            ctx.quadraticCurveTo(x + w - 2, y + h, x + w - 2, y + h - r);
+            ctx.lineTo(x + w - 2, y + 8);
+            ctx.lineTo(x + w + 6, y);
+        }
+
+        function drawThermometer(x, y, h, temp) {
+            // 溫度計管身
+            ctx.fillStyle = '#f1f5f9';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(x - 5, y, 10, h - 14, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // 液柱高度
+            const ratio = Math.max(0.12, Math.min(1, (temp - 10) / 95));
+            const colH = (h - 24) * ratio;
+            const color = temp > 60 ? '#e11d48' : (temp > 30 ? '#f59e0b' : '#3b82f6');
+
+            ctx.fillStyle = color;
+            ctx.fillRect(x - 2.5, y + h - 18 - colH, 5, colH + 6);
+
+            // 底部球泡
+            ctx.beginPath();
+            ctx.arc(x, y + h - 10, 9, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.stroke();
+
+            // 溫度數值
+            ctx.fillStyle = temp > 60 ? '#e11d48' : '#475569';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${Math.round(temp)}°C`, x, y - 6);
+            ctx.textAlign = 'left';
+        }
+
+        // ==========================================
+        // 9. 模式切換與任務挑戰賽邏輯
+        // ==========================================
+        function switchMode(mode) {
+            state.mode = mode;
+            const bar = document.getElementById('mission-bar');
+            const tabFree = document.getElementById('tab-free');
+            const tabMission = document.getElementById('tab-mission');
+
+            if (mode === 'mission') {
+                bar.classList.add('show');
+                tabMission.classList.add('active');
+                tabFree.classList.remove('active');
+                resetLab();
+                updateMissionUI();
+            } else {
+                bar.classList.remove('show');
+                tabFree.classList.add('active');
+                tabMission.classList.remove('active');
+            }
+        }
+
+        function updateMissionUI() {
+            const m = MISSIONS[state.missionIdx];
+            document.getElementById('m-tag').textContent = `任務 ${state.missionIdx + 1} / ${MISSIONS.length}`;
+            document.getElementById('m-title').textContent = m.title;
+            document.getElementById('m-desc').textContent = m.desc;
+            document.getElementById('btn-m-prev').disabled = state.missionIdx === 0;
+            document.getElementById('btn-m-next').disabled = state.missionIdx === MISSIONS.length - 1;
+            document.getElementById('mission-badge').textContent = `${state.completed.size}/${MISSIONS.length}`;
+            document.getElementById('m-feedback').classList.remove('show');
+        }
+
+        function prevMission() {
+            if (state.missionIdx > 0) {
+                state.missionIdx--;
+                resetLab();
+                updateMissionUI();
+            }
+        }
+
+        function nextMission() {
+            if (state.missionIdx < MISSIONS.length - 1) {
+                state.missionIdx++;
+                resetLab();
+                updateMissionUI();
+            }
+        }
+
+        function checkMission() {
+            const m = MISSIONS[state.missionIdx];
+            const fb = document.getElementById('m-feedback');
+            fb.classList.add('show');
+
+            if (m.check(state)) {
+                state.completed.add(state.missionIdx);
+                playSuccessSound();
+                document.getElementById('mission-badge').textContent = `${state.completed.size}/${MISSIONS.length}`;
+                fb.style.background = '#d1fae5';
+                fb.style.color = '#065f46';
+                const nextBtn = state.missionIdx < MISSIONS.length - 1
+                    ? `<button class="btn-m" style="background:#059669;" onclick="nextMission()">挑戰下一題 ▶</button>`
+                    : '';
+                fb.innerHTML = `<span>✅ 任務成功！實驗步驟安全且結果正確</span>${nextBtn}`;
+            } else {
+                fb.style.background = '#ffe4e6';
+                fb.style.color = '#9f1239';
+                fb.innerHTML = `<span>❌ 尚未達成目標${m.hint}</span>`;
+            }
+        }
+
+        // 啟動應用程式
+        window.onload = function () {
+            initUI();
+            drawScene();
+        };
+    </script>
+</body>
+</html>
