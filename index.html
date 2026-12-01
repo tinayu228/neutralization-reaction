@@ -374,21 +374,24 @@
 
         .hazard-banner {
             width: 100%;
-            min-height: 34px;
+            min-height: 46px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 4px;
+            margin-bottom: 8px;
         }
 
         .hazard-pill {
-            font-size: 12px;
-            font-weight: 800;
-            padding: 5px 14px;
+            font-size: 16px;
+            font-weight: 900;
+            padding: 8px 18px;
             border-radius: 99px;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+            text-align: center;
         }
 
         .hazard-danger {
@@ -410,7 +413,7 @@
         .canvas-stage {
             position: relative;
             width: 100%;
-            height: 360px;
+            height: 430px;
             background: #ffffff;
             border-radius: 14px;
             overflow: hidden;
@@ -1423,14 +1426,14 @@
                 state.bleachFade = Math.min(0.88, state.bleachFade + 0.004);
             }
 
-            // 燒杯尺寸（置中於純白舞台，無任何底座或灰色桌面）
-            const bw = Math.min(180, W * 0.44);
-            const bh = 220;
+            // 燒杯尺寸（放大置中於純白舞台，無任何底座或灰色桌面）
+            const bw = Math.min(230, W * 0.54);
+            const bh = 275;
             const bx = (W - bw) / 2;
             const by = (H - bh) / 2 + 24;
 
             // 繪製左側溫度計（懸浮極簡設計）
-            drawThermometer(bx - 42, by + 18, bh - 28, state.temp);
+            drawThermometer(bx - 48, by + 22, bh - 34, state.temp);
 
             // 平滑水位高度
             const targetFill = (state.layers.length / MAX_LAYERS) * 0.84;
@@ -1568,18 +1571,18 @@
 
             // 燒杯容量刻度線 (50mL ~ 300mL)
             ctx.fillStyle = '#64748b';
-            ctx.font = 'bold 10px sans-serif';
+            ctx.font = 'bold 12px sans-serif';
             for (let i = 1; i <= 6; i++) {
                 const markY = by + bh - (bh * 0.84 * (i / 6));
-                const tickW = (i % 2 === 0) ? 16 : 9;
+                const tickW = (i % 2 === 0) ? 18 : 10;
                 ctx.beginPath();
-                ctx.moveTo(bx + bw - tickW - 4, markY);
-                ctx.lineTo(bx + bw - 4, markY);
+                ctx.moveTo(bx + bw - tickW - 6, markY);
+                ctx.lineTo(bx + bw - 6, markY);
                 ctx.strokeStyle = '#94a3b8';
-                ctx.lineWidth = 1.5;
+                ctx.lineWidth = 1.8;
                 ctx.stroke();
                 if (i % 2 === 0) {
-                    ctx.fillText(`${i * 50}mL`, bx + bw - 54, markY + 3);
+                    ctx.fillText(`${i * 50}mL`, bx + bw - 64, markY + 4);
                 }
             }
 
